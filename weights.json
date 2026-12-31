@@ -1,0 +1,76 @@
+{
+  "id": "openbmb/MiniCPM-o-5_5-gguf",
+  "sha": "002d2dcc2976b2a8619b6ee9d8fd6e9898a9557b",
+  "siblings": [
+    {
+      "rfilename": "MiniCPM-o-5_5-Q4_K_M.gguf",
+      "size": 21166323776,
+      "lfs": {
+        "sha256": "20988ab7be8e2236c7d6fd3eed3647bb2ff240d09a8c02a3c0e94f63d194389b"
+      }
+    },
+    {
+      "rfilename": "audio/MiniCPM-o-5_5-audio-F16.gguf",
+      "size": 630791392,
+      "lfs": {
+        "sha256": "b7e0f0c105a0acfd4da33c858c50e69a2bb57f68f81d8fdf89f26cd386f45cef"
+      }
+    },
+    {
+      "rfilename": "token2wav-gguf/causal_hift.gguf",
+      "size": 83079104,
+      "lfs": {
+        "sha256": "9bbba4ea8d102c6c31d20d889c054c3845eb99c5180959acd8b5f234a8415a73"
+      }
+    },
+    {
+      "rfilename": "token2wav-gguf/encoder.gguf",
+      "size": 151338848,
+      "lfs": {
+        "sha256": "b8184d7a78d5bc40ae88aee946fdec898f4dd07f10fc966258dc951dc5db93b8"
+      }
+    },
+    {
+      "rfilename": "token2wav-gguf/flow_extra.gguf",
+      "size": 13663232,
+      "lfs": {
+        "sha256": "df73ff4e43f7b1f96b8ffcf546c5d0fc49fa177c3d9f6d5c4b9acfe9e61c4905"
+      }
+    },
+    {
+      "rfilename": "token2wav-gguf/flow_matching.gguf",
+      "size": 458250144,
+      "lfs": {
+        "sha256": "f8d710a1bd986f2a4e8e826df42580f10b7f700150a653c4f6534d0bb8b00ad7"
+      }
+    },
+    {
+      "rfilename": "token2wav-gguf/prompt_cache.gguf",
+      "size": 211612928,
+      "lfs": {
+        "sha256": "419aeed1da6d65e37453b93e3f71637176ac3fc04900f59151b8dd0aa6ed3486"
+      }
+    },
+    {
+      "rfilename": "tts/MiniCPM-o-5_5-projector-F16.gguf",
+      "size": 4331808,
+      "lfs": {
+        "sha256": "3e60e7ecb957016c24c502f23358af95127116e6010445439ef063176f7353fd"
+      }
+    },
+    {
+      "rfilename": "tts/MiniCPM-o-5_5-tts-F16.gguf",
+      "size": 837197888,
+      "lfs": {
+        "sha256": "124ecc2d496e5cd44a694bb47db9fbc2247d73be987e77ce979591f9be03f521"
+      }
+    },
+    {
+      "rfilename": "vision/MiniCPM-o-5_5-vision-F16.gguf",
+      "size": 1106898496,
+      "lfs": {
+        "sha256": "f7db92342114362372ad502159ff1ed2f457c04d2de0145a48ad57bfed8c7d6b"
+      }
+    }
+  ]
+}

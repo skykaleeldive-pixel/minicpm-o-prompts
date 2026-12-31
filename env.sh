@@ -1,0 +1,6 @@
+cd "$(dirname "${BASH_SOURCE[0]}")"
+export CUDA_PATH="${CUDA_PATH:-$PWD/.venv/lib/python3.13/site-packages/nvidia/cu13}"
+export PATH="$PWD/.venv/bin:$PWD/deps/usr/bin:$CUDA_PATH/bin:$PATH"
+export LD_LIBRARY_PATH="$PWD/deps/usr/lib/x86_64-linux-gnu:$CUDA_PATH/lib:$PWD/build/bin"
+export CC="${CC:-$(command -v gcc)}" CXX="${CXX:-$(command -v g++)}"
+export CUDACXX="$CUDA_PATH/bin/nvcc" CUDAHOSTCXX="$CXX"

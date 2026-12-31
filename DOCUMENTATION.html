@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>MiniCPM-o 5.5 · Laptop guide</title>
+<style>
+body{max-width:960px;margin:auto;padding:4vw;background:#f5f8fb;color:#16293b;font:16px/1.58 system-ui}header{background:#10273b;color:white;border-radius:18px;padding:2rem}header a{color:#8df0d2}a{color:#056357;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:1rem}h1{line-height:1.1;font-size:clamp(2rem,5vw,3rem);margin:.5em 0}h2{margin-top:2rem;border-top:1px solid #bdccd6;padding-top:1rem}code,pre{font: .92em/1.6 monospace;overflow-wrap:anywhere}pre{background:#16293b;color:#e5fff6;padding:1em;border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;background:white}th,td{padding:.75em;text-align:left;border-bottom:1px solid #d7e1eb;vertical-align:top;overflow-wrap:anywhere}th{background:#e0ecef}li{margin:.55em 0}small{letter-spacing:.08em}aside{border-left:4px solid #bd7613;padding:1em;background:#fff7e6}@media print{body{background:white}tr,pre{break-inside:avoid}}
+</style></head><body>
+<header><small>PRECISION 5690 · LOCAL GUIDE · 31 DEC 2026</small>
+<h1>MiniCPM-o 5.5</h1>
+<p>Ubuntu 26.04.1 · Wayland · PipeWire 1.6.2 · Core Ultra 9 185H · 64 GB RAM · RTX 4000 Ada 12 GB</p>
+<nav><a href="http://127.0.0.1:8765/">Open assistant</a><a href="http://127.0.0.1:8765/stats">GPU and RAM</a><a href="http://127.0.0.1:19095/health">Engine health</a></nav></header>
+<nav><a href="#start">Startup</a><a href="#network">IP and ports</a><a href="#use">Controls</a><a href="#tests">Measurements</a><a href="#repair">Troubleshooting</a><a href="#files">Files and links</a></nav>
+<h2 id="start">Start and stop</h2>
+<p>Open the assistant link first. If the page and health check both respond, use the running instance. Otherwise start the pair from a terminal when both ports are free.</p>
+<pre>cd ~/minicpm-o-prompts
+./run.sh</pre>
+<p>Leave the terminal open. Use one Chromium tab. Allow time for the first model load. Select <b>End session</b> to stop capture and clear the conversation. Press Ctrl+C in the launcher terminal to stop the servers. Closing a tab alone leaves the servers running.</p>
+<p>If the interface is already running alone, use <code>ENGINE_ONLY=1 ./run.sh</code>. If the engine is already running alone, use <code>.venv/bin/python server.py</code> from the project directory. Stop separately launched processes in their respective terminals.</p>
+<h2 id="network">Addresses and ports</h2>
+<aside>Both services were verified listening on <b>127.0.0.1</b> only. Use these links on the machine running the assistant. Access from other devices is disabled.</aside>
+<table><tr><th>Service</th><th>Address</th><th>Purpose</th></tr>
+<tr><td>Browser</td><td><a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a></td><td>Preferred origin for saved capture permissions. Alternate host <a href="http://localhost:8765/">localhost</a> has separate permissions.</td></tr>
+<tr><td>Monitor</td><td><a href="http://127.0.0.1:8765/stats">GET /stats</a></td><td>System RAM in GiB, GPU utilization, VRAM in MiB and engine port availability. Polls about every 2.5 seconds.</td></tr>
+<tr><td>Capture</td><td>GET /camera<br>POST /capture</td><td>UI-only camera stream and capture timing reports on port 8765. Use the controls to start capture.</td></tr>
+<tr><td>Engine</td><td><a href="http://127.0.0.1:19095/health">GET /health</a> · <a href="http://127.0.0.1:19095/v1/health">/v1/health</a> · <a href="http://127.0.0.1:19095/live">/live</a></td><td>Health and stall checks on port 19095. A healthy process can still be waiting for its first model request.</td></tr>
+<tr><td>Inference</td><td><code>ws://127.0.0.1:19095/backend</code></td><td>Single-session WebSocket. Mono float32 PCM at 16 kHz in and 24 kHz out. Frames are JPEG. No WAV header on this path.</td></tr></table>
+<p>Local diagnostics work independently of internet access. No LAN listener, public URL or tunnel is configured by this project.</p>
+<pre>ip -brief addr show up
+ss -ltnp | grep -E ':(8765|19095) '
+curl -fsS http://127.0.0.1:8765/stats
+curl -fsS http://127.0.0.1:19095/health</pre>
+<h2 id="use">Conversation controls</h2>
+<ol><li>Choose <b>Half-duplex</b> and set <b>Voice responses</b> before starting. Changing either setting resets the engine session.</li>
+<li>Type a message and press Send, or select <b>Start microphone</b>, allow access and wait for Ready. Pause after speaking. Half-duplex submits after about 0.7 seconds of silence or 15 seconds of speech. Stop microphone ends capture.</li>
+<li>Select <b>Enable camera</b>. The built-in camera uses local libcamera with Mesa EGL. Uncheck that option before enabling to use the browser picker. Disable camera releases the device.</li>
+<li>Select <b>Share screen</b> and choose a tab, window or desktop in Chromium or the Wayland portal. Use a harmless test page. Check the preview, ask it to read a changing word, then stop sharing. Repeat for each source. Screen audio is off.</li>
+<li>Half-duplex attaches the latest frame to each turn. With both sources enabled the screen is on the left and camera on the right. Full-duplex sends one-second units with the mic active. Use headphones. Typing returns to half-duplex.</li></ol>
+<aside>Full-duplex produced unrelated replies in testing. The client falls back after two consecutive units over 1.2 seconds or an audio backlog over two seconds. This detects lag only. Repeat the last turn after a switch. Browser screen sharing, automatic fallback and simultaneous use of all sources still need validation.</aside>
+<h2 id="tests">Laptop measurements</h2>
+<p>Selected single runs, measured from request submission. Capture, session initialization and browser overhead are excluded from inference latency. See <a href="TESTS.md">test notes</a>.</p>
+<table><tr><th>Probe</th><th>Observed</th></tr>
+<tr><td>Native audio / physical microphone</td><td>0.652 s / 1.182 s. Both returned 15 for seven plus eight.</td></tr>
+<tr><td>Speaker response</td><td>2.179 s to first PCM. 2.76 s generated, −23.51 dBFS RMS, zero clipped samples. Listening quality unscored.</td></tr>
+<tr><td>Camera and vision</td><td>640 × 480. 16.89 fps including startup. Single frame encoded in 23.69 ms.</td></tr>
+<tr><td>Camera marker plus spoken question</td><td>Correctly identified red. First text 3.861 s, first audio 4.089 s, total 7.32 s. Inputs captured in sequence for one request.</td></tr>
+<tr><td>Memory after combined test</td><td>10,056 of 12,282 MiB VRAM system-wide. Engine RSS about 19.3 GiB including mapped weights.</td></tr></table>
+<p>End the UI session first. Run one probe at a time. The mic and combined probes play a spoken fixture and record the microphone. Camera probes acquire the webcam. The video probe repeats a frame.</p>
+<pre>cd ~/minicpm-o-prompts
+.venv/bin/python bench.py text
+.venv/bin/python bench.py audio
+.venv/bin/python bench.py mic
+.venv/bin/python bench.py speech
+.venv/bin/python bench.py camera
+.venv/bin/python bench.py marker
+.venv/bin/python bench.py video
+.venv/bin/python bench.py duplex
+.venv/bin/python bench.py combined</pre>
+<h2 id="repair">Troubleshooting</h2>
+<pre>nvidia-smi
+free -h
+wpctl status
+systemctl --user is-active pipewire wireplumber xdg-desktop-portal
+tail -n 30 engine.log
+tail -n 20 ui.log</pre>
+<ul><li><b>Busy or offline.</b> Check both ports and close other assistant sessions. Reload after JavaScript changes. Logs can contain private activity.</li>
+<li><b>Camera unavailable.</b> Stop other previews and close apps holding the sensor. Keep the Mesa override scoped to the camera. Inference uses NVIDIA CUDA.</li>
+<li><b>No capture picker.</b> Open the loopback UI in Chromium and click Share screen directly. Check the desktop portal and site permissions. The browser requires an interactive source selection.</li>
+<li><b>Memory pressure.</b> Close GPU-heavy apps. The launcher uses 34 CPU expert layers, 8 inference threads, 12 batch threads, 8,192 context tokens and batch sizes 512/256. To try more CPU offload on the next launch use <code>CPU_MOE=36 ./run.sh</code>. This alternative is unbenchmarked.</li></ul>
+<h2 id="files">Project files and upstream resources</h2>
+<p>Everything here is relative to <code>~/minicpm-o-prompts</code>. This page opens directly from disk. External references require internet access. Normal inference uses local files.</p>
+<ul><li><a href="README.md">Setup</a> · <a href="run.sh">Launcher</a> · <a href="env.sh">Environment</a> · <a href="build.sh">CUDA build</a> · <a href="mixed-input.patch">Local mixed-input fix</a></li>
+<li><a href="server.py">UI server</a> · <a href="app.js">Browser client</a> · <a href="pcm.js">Microphone worklet</a> · <a href="bench.py">Benchmarks</a></li>
+<li><code>models/</code> · <a href="weights.json">Pinned weights and SHA-256 digests</a>. Run <code>python3 download.py</code> to verify or download missing files. Do not run alongside parallel.py.</li>
+<li><a href="DEPLOYMENT.md">Deployment prompt</a> · <a href="PROMPTS.md">Voice, vision and screen prompts</a> · <a href="https://github.com/skykaleeldive-pixel">GitHub account</a> · <a href="https://github.com/skykaleeldive-pixel/minicpm-o-prompts">Prompts repository</a></li>
+<li><a href="https://github.com/OpenBMB/MiniCPM-o/blob/main/docs/minicpm_o5dot5_en.md">OpenBMB guide</a> · <a href="https://huggingface.co/openbmb/MiniCPM-o-5_5-gguf/tree/002d2dcc2976b2a8619b6ee9d8fd6e9898a9557b">Pinned GGUF release</a> · <a href="https://github.com/tc-mb/llama.cpp-omni/tree/47bc1885be04786a5bc4f117a7dc3ad9961eeb0b">Engine source revision</a> · <a href="https://github.com/OpenSQZ/MiniCPM-V-CookBook/blob/main/deployment/llama.cpp-omni/minicpmo_5_5_llamacpp_omni.md">Upstream deployment guide</a>. Its example ports differ from this installation.</li></ul>
+</body></html>

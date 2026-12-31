@@ -1,0 +1,14 @@
+diff --git a/tools/omni/omni.cpp b/tools/omni/omni.cpp
+index 9998213..f04a8db 100644
+--- a/tools/omni/omni.cpp
++++ b/tools/omni/omni.cpp
+@@ -7768,7 +7768,8 @@ void llm_thread_func(omni_context* ctx_omni, common_params* params){
+                         eval_string(ctx_omni, params, "<|audio_end|>", params->n_batch, &ctx_omni->n_past, false);
+                     }
+                 }
+-                else if (!embeds->user_text.empty()) {
++                // A turn may carry a question alongside the frame or microphone input.
++                if (!embeds->user_text.empty()) {
+                     if (ctx_omni->duplex_mode) {
+                         eval_string(ctx_omni, params, "<unit>", params->n_batch, &ctx_omni->n_past, false);
+                     }
